@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowLeft, Gift, Heart, KeyRound, LogOut, Moon, Pause, Plane, Play, Sparkles, Star, UserRound, Volume2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, Gift, Heart, KeyRound, LogOut, Menu, Moon, Pause, Plane, Play, Sparkles, Star, UserRound, Volume2, X } from "lucide-react";
 import { birthdayConfig } from "./config/birthdayConfig";
 import { memories } from "./config/memories";
 import { moments } from "./config/moments";
@@ -325,7 +325,7 @@ function BirthdayLogin({ onLogin, onBack }) {
           <label htmlFor="birthday-login-name">Your name</label>
           <div className="login-input-wrap">
             <UserRound size={18} aria-hidden="true" />
-            <input id="birthday-login-name" name="name" autoComplete="username" value={nameInput} onChange={(event) => setNameInput(event.target.value)} placeholder="sithumi" required />
+            <input id="birthday-login-name" name="name" autoComplete="username" value={nameInput} onChange={(event) => setNameInput(event.target.value)} placeholder="Type Your Name" required />
           </div>
           <label htmlFor="birthday-login-code">Secret code</label>
           <div className="login-input-wrap">
@@ -424,10 +424,26 @@ function MusicPlayer() {
   );
 }
 
-function BirthdayHero({ name, message }) {
+function BirthdayHero({ name, message, onCake }) {
   const age = getAge(birthdayConfig.birthDate);
   return <section className="celebration-hero" id="celebration" style={{ "--hero-background": dashboardBackground }}>
     <FloatingDecor hearts />
+    <motion.img
+      className="hero-sticker"
+      src={publicAssetPath("images/sticker-images/file_00000000f7bc8211a22b02cf3f239d81.png")}
+      alt={`${name}'s birthday sticker`}
+      decoding="async"
+      initial={{ x: -36, opacity: 0, rotate: -5 }}
+      whileInView={{ x: 0, opacity: 1, rotate: [-5, 0, 2, 0, -2], y: [0, -12, 0, -6, 0], scale: [1, 1.035, 1, 0.985, 1] }}
+      viewport={{ once: true }}
+      transition={{
+        x: { duration: 0.8, ease: "easeOut" },
+        opacity: { duration: 0.8 },
+        rotate: { duration: 4, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
+        y: { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
+        scale: { duration: 3.2, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
+      }}
+    />
     <motion.div className="hero-copy" initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
       <p className="eyebrow"><Sparkles size={16} /> Today is all about you</p>
       <h1>Happy Birthday!</h1>
@@ -439,24 +455,62 @@ function BirthdayHero({ name, message }) {
         <Sparkles className="hero-age-sparkle" size={18} aria-hidden="true" />
       </motion.div>
       <p className="birthday-message">{message}</p>
-      <motion.a className="primary-button" href="#memories" whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>Explore Your Surprise <Heart size={17} fill="currentColor" /></motion.a>
+      <div className="hero-actions">
+        <motion.a className="primary-button" href="#memories" whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>Explore Your Surprise <Heart size={17} fill="currentColor" /></motion.a>
+        <motion.button className="secondary-button cake-cta" type="button" onClick={onCake} whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>Cut the Cake <Gift size={17} /></motion.button>
+      </div>
     </motion.div>
     <a className="scroll-cue" href="#memories" aria-label="Scroll to memories"><ArrowDown size={19} /></a>
   </section>;
 }
 
-function MemoryGallery() {
-  const [selected, setSelected] = useState(null);
+function CelebrationBurst() {
+  const burstItems = useMemo(() => Array.from({ length: 63 }, (_, index) => {
+    const columns = window.innerWidth < 600 ? 5 : 9;
+    const rows = Math.ceil(63 / columns);
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const spreadWidth = Math.max(0, window.innerWidth - 104);
+    const spreadHeight = Math.max(0, window.innerHeight - 104);
+    return {
+      id: index,
+      x: (column / (columns - 1) - 0.5) * spreadWidth + ((index * 29) % 43) - 21,
+      y: (row / (rows - 1) - 0.5) * spreadHeight + ((index * 17) % 49) - 24,
+      rotation: (index % 2 ? 1 : -1) * (180 + index * 23),
+      size: 28 + (index % 5) * 12,
+      color: ["#ed79a5", "#9d83cb", "#e7ae4f", "#69bfd2"][index % 4],
+      Icon: [Sparkles, Heart, Star, Gift][index % 4],
+    };
+  }), []);
+  return (
+    <motion.div className="celebration-burst" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.div className="celebration-burst-flash" initial={{ scale: 0, opacity: 0 }} animate={{ scale: [0, 3.5, 5], opacity: [0, 0.9, 0] }} transition={{ duration: 1.5, ease: "easeOut" }} />
+      {burstItems.map((item, index) => {
+        const BurstIcon = item.Icon;
+        return (
+          <motion.span
+            className="celebration-burst-item"
+            key={item.id}
+            style={{ color: item.color }}
+            initial={{ x: 0, y: 0, scale: 0, opacity: 0, rotate: 0 }}
+            animate={{ x: item.x, y: item.y, scale: [0, 1.45, 1.1, 0.8], opacity: [0, 1, 1, 0], rotate: item.rotation }}
+            transition={{ duration: 1.6, delay: (index % 7) * 0.04, ease: "easeOut" }}
+          >
+            <BurstIcon size={item.size} strokeWidth={2.6} fill={item.Icon === Heart || item.Icon === Star ? "currentColor" : "none"} />
+          </motion.span>
+        );
+      })}
+    </motion.div>
+  );
+}
+
+function MemoryGallery({ onOpenMemories }) {
   return <section className="content-section memories-section" id="memories"><div className="section-heading"><p className="eyebrow">A little scrapbook</p><h2>Memory Lane</h2><p>The moments that made us smile, laugh, and hold on a little longer.</p></div>
     <div className="memory-grid">{memories.map((memory, i) => (
-      <motion.button className={`polaroid polaroid-${i + 1}`} key={memory.title} onClick={() => setSelected(memory)} initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1, rotate: [-2, 1, -1][i % 3] }} viewport={{ once: true, amount: 0.25 }} whileHover={{ y: -10, rotate: 0, scale: 1.02 }}>
+      <motion.button className={`polaroid polaroid-${i + 1}`} key={memory.title} type="button" onClick={onOpenMemories} initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1, rotate: [-2, 1, -1][i % 3] }} viewport={{ once: true, amount: 0.25 }} whileHover={{ y: -10, rotate: 0, scale: 1.02 }}>
         <img src={memory.src} alt={memory.title} loading="lazy" decoding="async" /><strong>{memory.title}</strong><span>{memory.caption}</span>
       </motion.button>
     ))}</div>
-    <AnimatePresence>{selected && <motion.div className="lightbox" role="dialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}>
-      <button className="lightbox-close" aria-label="Close photo" onClick={() => setSelected(null)}><X /></button>
-      <motion.div className="lightbox-card" initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9 }} onClick={(e) => e.stopPropagation()}><img src={selected.src} alt={selected.title} decoding="async" /><h3>{selected.title}</h3><p>{selected.caption}</p></motion.div>
-    </motion.div>}</AnimatePresence>
   </section>;
 }
 
@@ -496,31 +550,43 @@ function FinalSurprise({ onReplay }) {
   </motion.div></section>;
 }
 
-function DashboardNav({ name, onLogout, onDate, onHome, datePage }) {
+function DashboardNav({ name, onLogout, onDate, onHome, page }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const datePage = page === "date";
+  const cakePage = page === "cake";
+  const memoriesPage = page === "memories";
+  const closeMenu = () => setMenuOpen(false);
   return (
-    <motion.nav className="dashboard-nav" initial={{ y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-label="Birthday dashboard">
+    <motion.nav className={`dashboard-nav${menuOpen ? " is-menu-open" : ""}`} initial={{ y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-label="Birthday dashboard">
       <a className="dashboard-brand" href="#celebration" aria-label={`${name}'s birthday home`}
-        onClick={datePage ? (event) => { event.preventDefault(); onHome(); } : undefined}>
+        onClick={datePage || cakePage || memoriesPage ? (event) => { event.preventDefault(); closeMenu(); onHome(); } : closeMenu}>
         <img src={publicAssetPath("birthday-favicon.png")} alt="" decoding="async" />
         <span>{name}</span>
       </a>
-      <div className="dashboard-links">
-        {datePage ? (
+      <div className="dashboard-links" id="dashboard-links">
+        {datePage || cakePage || memoriesPage ? (
           <>
-            <a href="#celebration" onClick={(event) => { event.preventDefault(); onHome(); }}>Home</a>
-            <a className="date-nav-link" href="#date" aria-current="page"><Plane size={15} aria-hidden="true" /><span>Date</span></a>
+            <a href="#celebration" onClick={(event) => { event.preventDefault(); closeMenu(); onHome(); }}>Home</a>
+            {datePage ? (
+              <a className="date-nav-link" href="#date" aria-current="page" onClick={closeMenu}><Plane size={15} aria-hidden="true" /><span>Date</span></a>
+            ) : memoriesPage ? (
+              <a className="date-nav-link" href="#memories-page" aria-current="page" onClick={closeMenu}><Heart size={15} aria-hidden="true" /><span>Memories</span></a>
+            ) : null}
           </>
         ) : (
           <>
-            <a href="#celebration">Home</a>
-            <a href="#memories">Memories</a>
-            <a href="#moments">Moments</a>
-            <a href="#letter">Letter</a>
-            <a className="date-nav-link" href="#date" onClick={(event) => { event.preventDefault(); onDate(); }}><Plane size={15} aria-hidden="true" /><span>Date</span></a>
+            <a href="#celebration" onClick={closeMenu}>Home</a>
+            <a href="#memories" onClick={closeMenu}>Memories</a>
+            <a href="#moments" onClick={closeMenu}>Moments</a>
+            <a href="#letter" onClick={closeMenu}>Letter</a>
+            <a className="date-nav-link" href="#date" onClick={(event) => { event.preventDefault(); closeMenu(); onDate(); }}><Plane size={15} aria-hidden="true" /><span>Date</span></a>
           </>
         )}
       </div>
-      <button className="logout-button" onClick={onLogout}><LogOut size={17} /><span>Log out</span></button>
+      <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="dashboard-links" onClick={() => setMenuOpen((open) => !open)}>
+        {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+      </button>
+      <button className="logout-button" onClick={() => { closeMenu(); onLogout(); }}><LogOut size={17} /><span>Log out</span></button>
     </motion.nav>
   );
 }
@@ -542,6 +608,127 @@ function DateComingSoon({ onHome }) {
   );
 }
 
+function MemoriesPage({ onHome }) {
+  return (
+    <motion.main id="memories-page" className="date-page" aria-labelledby="memories-page-title" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+      <FloatingDecor hearts />
+      <motion.section className="date-content" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.45 }}>
+        <div className="date-icon"><Heart size={30} aria-hidden="true" /></div>
+        <p className="eyebrow">A little place for your pictures</p>
+        <h1 id="memories-page-title">Our Little Memories</h1>
+        <p className="date-description">Your favorite photos can live here whenever you are ready to add them.</p>
+        <div className="coming-soon-badge"><Sparkles size={16} aria-hidden="true" /> Your memories will go here</div>
+        <button className="primary-button date-home-button" type="button" onClick={onHome}>Back to birthday home <Heart size={16} fill="currentColor" /></button>
+      </motion.section>
+    </motion.main>
+  );
+}
+
+function BirthdayCakePage({ name, onHome }) {
+  const reduceMotion = useReducedMotion();
+  const [cut, setCut] = useState(false);
+  return (
+    <motion.main id="cake" className={`cake-page${cut ? " is-cut" : ""}`} aria-labelledby="cake-page-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <FloatingDecor hearts />
+      <motion.section className="cake-content" initial={reduceMotion ? { opacity: 0 } : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.65, ease: "easeOut" }}>
+        <p className="eyebrow"><Sparkles size={16} /> A little birthday treat</p>
+        <h1 id="cake-page-title">Let’s Cut the Cake!</h1>
+        <p className="cake-intro">A special cake for {name}. Make a wish, then tap the cake!</p>
+        <div className="cake-stage">
+          <button
+            className="cake-click-target"
+            type="button"
+            onClick={() => setCut(true)}
+            disabled={cut}
+            aria-label={cut ? "Your birthday cake slice is being served" : "Cut the birthday cake"}
+          >
+            <svg className="birthday-cake-art" viewBox="0 0 600 400" role="img" aria-labelledby="cake-art-title">
+              <title id="cake-art-title">A pink birthday cake with the number 23</title>
+              <defs>
+                <linearGradient id="cake-side" x1="0" x2="1">
+                  <stop offset="0" stopColor="#d67599" />
+                  <stop offset=".48" stopColor="#f4a8c0" />
+                  <stop offset="1" stopColor="#cf7195" />
+                </linearGradient>
+                <linearGradient id="cake-top" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#fff5ed" />
+                  <stop offset="1" stopColor="#ffd8e5" />
+                </linearGradient>
+                <linearGradient id="cake-slice-side" x1="0" x2="1">
+                  <stop offset="0" stopColor="#e994af" />
+                  <stop offset="1" stopColor="#cc6d91" />
+                </linearGradient>
+                <linearGradient id="cake-sponge" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#ffe7bd" />
+                  <stop offset="1" stopColor="#edbd8e" />
+                </linearGradient>
+                <filter id="cake-slice-shadow" x="-60%" y="-50%" width="230%" height="220%">
+                  <feDropShadow dx="7" dy="12" stdDeviation="8" floodColor="#72506f" floodOpacity=".3" />
+                </filter>
+              </defs>
+              <ellipse cx="300" cy="353" rx="226" ry="25" fill="#80628E" fillOpacity=".14" />
+              <path d="M88 188c0-31 95-58 212-58s212 27 212 58v116c0 31-95 58-212 58S88 335 88 304V188Z" fill="url(#cake-side)" />
+              <ellipse cx="300" cy="188" rx="212" ry="68" fill="url(#cake-top)" />
+              <path d="M89 201c25 15 71 27 123 34 48 7 96 10 151 7 56-3 112-17 149-35v20c-10 15-24 13-34 2-12 30-32 31-43 5-15 33-38 29-46 6-14 25-32 22-41 4-28 15-64 23-111 21-62-2-122-19-148-40Z" fill="#fff5ed" />
+              <g className="cake-candles">
+                <text className="cake-number-candle" x="262" y="157" textAnchor="middle">2</text>
+                <text className="cake-number-candle cake-number-candle-three" x="338" y="157" textAnchor="middle">3</text>
+                <path className="cake-flame" d="M262 105c-15-16 5-25 1-40 20 15 17 29 5 41Z" fill="#ffc85c" />
+                <path className="cake-flame cake-flame-two" d="M338 105c-15-16 5-25 1-40 20 15 17 29 5 41Z" fill="#ffc85c" />
+              </g>
+              <g className="cake-decorations" fill="#fff7ec">
+                <circle cx="142" cy="267" r="7" /><circle cx="187" cy="292" r="6" /><circle cx="407" cy="294" r="7" /><circle cx="456" cy="265" r="6" />
+                <path d="m178 238 5 10 11 1-8 7 3 11-11-6-10 6 2-11-8-7 11-1 5-10Zm244 0 5 10 11 1-8 7 3 11-11-6-10 6 2-11-8-7 11-1 5-10Z" />
+              </g>
+              <text className="cake-age" x="300" y="323" textAnchor="middle">23</text>
+              {cut && (
+                <>
+                  <path d="M300 188 462 143q40 14 50 45L349 251Z" fill="#fff1d7" />
+                  <path d="M349 251 512 188v116q0 31-163 58Z" fill="#f3c7a2" />
+                  <path d="M349 251 512 188v18L350 269Z" fill="#fff5ed" />
+                  <motion.g
+                    className="cake-lifted-slice"
+                    filter="url(#cake-slice-shadow)"
+                    initial={{ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }}
+                    animate={cut ? { x: [0, 16, 88, 190], y: [0, -18, -82, -145], scale: [1, 1.08, 1.6, 2.35], rotate: [0, 5, 14, 8], opacity: [1, 1, 1, 0] } : {}}
+                    transition={{ duration: reduceMotion ? 0.2 : 2.15, delay: reduceMotion ? 0 : 0.45, ease: "easeIn" }}
+                    style={{ transformBox: "fill-box", transformOrigin: "center" }}
+                  >
+                    <path d="M300 188 462 143q40 14 50 45L349 251Z" fill="url(#cake-top)" stroke="#fff" strokeWidth="4" />
+                    <path d="M349 251 512 188v116q0 31-163 58Z" fill="url(#cake-slice-side)" stroke="#fff0f2" strokeWidth="3" />
+                    <path d="M300 188 349 251v111l-49-58Z" fill="url(#cake-sponge)" stroke="#fff0f2" strokeWidth="3" />
+                    <path d="M300 231 349 294v12l-49-63Zm0 39 49 63v12l-49-63Z" fill="#fff5ed" />
+                    <path d="M349 270 512 207v13l-163 63Zm0 43 163-63v12l-163 63Z" fill="#fff5ed" />
+                    <path d="M404 173q19-15 38 0-19 15-38 0Z" fill="#ef8eaa" />
+                    <circle cx="423" cy="170" r="7" fill="#f7c5d3" />
+                  </motion.g>
+                </>
+              )}
+            </svg>
+          </button>
+          {cut && (
+            <motion.svg className="cake-knife" viewBox="0 0 210 72" aria-hidden="true"
+              initial={{ x: 150, y: -70, rotate: 38, opacity: 0 }}
+              animate={{ x: -180, y: 100, rotate: -25, opacity: [0, 1, 1, 0] }}
+              transition={{ duration: reduceMotion ? 0.2 : 0.85, ease: "easeInOut" }}>
+              <path d="M15 25h125l48 11-48 11H15a11 11 0 0 1 0-22Z" fill="#f4f4ff" stroke="#9c8da9" strokeWidth="4" />
+              <path d="M17 31h142" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+              <rect x="5" y="25" width="46" height="22" rx="10" fill="#8b6ca2" />
+              <path d="M17 30v12m12-12v12m12-12v12" stroke="#d7c8e3" strokeWidth="3" strokeLinecap="round" />
+            </motion.svg>
+          )}
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.p className="cake-instruction" key={cut ? "served" : "ready"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+            {cut ? "Yum! A little slice just for you!" : "Tap or click the cake to cut and eat"}
+          </motion.p>
+        </AnimatePresence>
+        <button className="secondary-button cake-home-button" type="button" onClick={onHome}><ArrowLeft size={16} /> Back to birthday home</button>
+      </motion.section>
+    </motion.main>
+  );
+}
+
 function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -551,25 +738,62 @@ function SiteFooter() {
 }
 
 function Celebration({ name, message, onReplay, onLogout }) {
-  const [datePage, setDatePage] = useState(false);
+  const [page, setPage] = useState("home");
+  const [bursting, setBursting] = useState(false);
+  const burstTimer = useRef(null);
+  const reduceMotion = useReducedMotion();
+  useEffect(() => () => {
+    if (burstTimer.current) window.clearTimeout(burstTimer.current);
+  }, []);
+  const clearBurst = () => {
+    if (burstTimer.current) window.clearTimeout(burstTimer.current);
+    burstTimer.current = null;
+    setBursting(false);
+  };
   const goToDate = () => {
+    clearBurst();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setDatePage(true);
+    setPage("date");
+  };
+  const goToCake = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setPage("cake");
+    if (!reduceMotion) {
+      setBursting(true);
+      if (burstTimer.current) window.clearTimeout(burstTimer.current);
+      burstTimer.current = window.setTimeout(() => {
+        burstTimer.current = null;
+        setBursting(false);
+      }, 1900);
+    }
+  };
+  const goToMemories = () => {
+    clearBurst();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setPage("memories");
   };
   const goHome = () => {
+    clearBurst();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setDatePage(false);
+    setPage("home");
   };
   return (
     <>
-      <DashboardNav name={name} onLogout={onLogout} onDate={goToDate} onHome={goHome} datePage={datePage} />
+      <AnimatePresence initial={false}>
+        {bursting && <CelebrationBurst key="celebration-burst" />}
+      </AnimatePresence>
+      <DashboardNav name={name} onLogout={onLogout} onDate={goToDate} onHome={goHome} page={page} />
       <AnimatePresence mode="wait" initial={false}>
-        {datePage ? (
+        {page === "date" ? (
           <DateComingSoon key="date-page" onHome={goHome} />
+        ) : page === "cake" ? (
+          <BirthdayCakePage key="cake-page" name={name} onHome={goHome} />
+        ) : page === "memories" ? (
+          <MemoriesPage key="memories-page" onHome={goHome} />
         ) : (
           <motion.main key="birthday-dashboard" className="celebration" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <BirthdayHero name={name} message={message} />
-            <MemoryGallery /><SpecialMoments /><BirthdayLetter /><FinalSurprise onReplay={onReplay} />
+            <BirthdayHero name={name} message={message} onCake={goToCake} />
+            <MemoryGallery onOpenMemories={goToMemories} /><SpecialMoments /><BirthdayLetter /><FinalSurprise onReplay={onReplay} />
             <SiteFooter />
           </motion.main>
         )}
