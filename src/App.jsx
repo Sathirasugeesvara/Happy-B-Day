@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowLeft, Gift, Heart, KeyRound, LogOut, Menu, Moon, Pause, Plane, Play, Sparkles, Star, UserRound, Volume2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, Cake, Camera, Flower2, Gift, Heart, KeyRound, LogOut, Menu, Moon, Music, PartyPopper, Pause, Plane, Play, Sparkles, Star, UserRound, Volume2, Wind, X } from "lucide-react";
 import { birthdayConfig } from "./config/birthdayConfig";
-import { memories } from "./config/memories";
-import { moments } from "./config/moments";
+import { galleryTimeline, memories } from "./config/memories";
 import { letterConfig } from "./config/letterConfig";
 import { useCountdown } from "./hooks/useCountdown";
 import "./index.css";
@@ -25,6 +24,18 @@ function getAge(birthDate, today = new Date()) {
   const hasHadBirthday = today.getMonth() + 1 > birthMonth
     || (today.getMonth() + 1 === birthMonth && today.getDate() >= birthDay);
   return today.getFullYear() - birthYear - (hasHadBirthday ? 0 : 1);
+}
+
+function formatMemoryDate(date) {
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(4, 6)) - 1;
+  const day = Number(date.slice(6, 8));
+  const lastTwoDigits = day % 100;
+  const suffix = lastTwoDigits >= 11 && lastTwoDigits <= 13
+    ? "th"
+    : day % 10 === 1 ? "st" : day % 10 === 2 ? "nd" : day % 10 === 3 ? "rd" : "th";
+  const monthName = new Intl.DateTimeFormat("en", { month: "long" }).format(new Date(year, month, 1));
+  return `${day}${suffix} ${monthName} ${year}`;
 }
 
 function FloatingDecor({ hearts = false }) {
@@ -514,18 +525,84 @@ function MemoryGallery({ onOpenMemories }) {
   </section>;
 }
 
-function MomentIcon({ name }) {
-  if (name === "heart") return <Heart />;
-  if (name === "moon") return <Moon />;
-  return <Sparkles />;
-}
+const openWhenNotes = [
+  {
+    id: "miss-me",
+    title: "When you miss me",
+    hint: "A little reminder that I'm close at heart",
+    icon: Heart,
+    message: "Even when we're apart, you're always close to my heart. I'm counting the moments until I can see you again.",
+  },
+  {
+    id: "feeling-low",
+    title: "When you're feeling low",
+    hint: "A gentle note for a hard moment",
+    icon: Sparkles,
+    message: "You don't have to be okay every second. Take a breath, be kind to yourself, and remember I'm right here cheering you on, one little step at a time.",
+  },
+  {
+    id: "need-a-laugh",
+    title: "When you need a laugh",
+    hint: "An emergency smile delivery",
+    icon: Star,
+    message: "Official smile check! You're ridiculously cute, your laugh is contagious, and you still owe me one silly dance.",
+  },
+  {
+    id: "angry-with-me",
+    title: "When you're angry with me",
+    hint: "A little note before we talk",
+    icon: Heart,
+    message: "I'm sorry, my love—your feelings matter to me, and I'm always ready to listen.",
+  },
+];
 
-function SpecialMoments() {
-  return <section className="content-section moments-section" id="moments"><div className="section-heading"><p className="eyebrow">Collected with love</p><h2>Little Moments, Big Memories</h2></div>
-    <div className="moment-grid">{moments.map((moment, i) => <motion.article key={moment.title} initial={{ y: 28, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, amount: 0.3 }} transition={{ delay: i * 0.12 }} whileHover={{ y: -8 }}>
-      <div className="moment-icon"><MomentIcon name={moment.icon} /></div><h3>{moment.title}</h3><p>{moment.message}</p>
-    </motion.article>)}</div>
-  </section>;
+function OpenWhenNotes() {
+  const [openedNote, setOpenedNote] = useState(null);
+  return (
+    <section className="content-section open-when-section" id="open-when">
+      <div className="section-heading">
+        <p className="eyebrow">A little love for every kind of day</p>
+        <h2>Open When You Need Me</h2>
+        <p>Pick a note, open it, and keep a little piece of my love close.</p>
+      </div>
+      <div className="open-when-grid">
+        {openWhenNotes.map(({ id, title, hint, icon: Icon, message }) => {
+          const isOpen = openedNote === id;
+          const noteId = `open-when-note-${id}`;
+          return (
+            <motion.button
+              className={`open-when-card${isOpen ? " is-open" : ""}`}
+              key={id}
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? noteId : undefined}
+              onClick={() => setOpenedNote((current) => current === id ? null : id)}
+              whileHover={{ y: -6 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <span className="open-when-icon"><Icon size={22} fill={id === "miss-me" ? "currentColor" : "none"} aria-hidden="true" /></span>
+              <span className="open-when-title">{title}</span>
+              <span className="open-when-hint">{isOpen ? "Tap to close your note" : hint}</span>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.span
+                    className="open-when-message"
+                    id={noteId}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {message}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </motion.button>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 function BirthdayLetter() {
@@ -577,7 +654,7 @@ function DashboardNav({ name, onLogout, onDate, onHome, page }) {
           <>
             <a href="#celebration" onClick={closeMenu}>Home</a>
             <a href="#memories" onClick={closeMenu}>Memories</a>
-            <a href="#moments" onClick={closeMenu}>Moments</a>
+            <a href="#open-when" onClick={closeMenu}>Notes</a>
             <a href="#letter" onClick={closeMenu}>Letter</a>
             <a className="date-nav-link" href="#date" onClick={(event) => { event.preventDefault(); closeMenu(); onDate(); }}><Plane size={15} aria-hidden="true" /><span>Date</span></a>
           </>
@@ -600,7 +677,7 @@ function DateComingSoon({ onHome }) {
         <div className="date-icon"><Plane size={30} aria-hidden="true" /></div>
         <p className="eyebrow">A little adventure for us</p>
         <h1 id="date-page-title">Our Little Getaway</h1>
-        <p className="date-description">A sweet little trip for just the two of us is being planned.</p>
+        <p className="date-description">Our little getaway is planned for after your exams.</p>
         <div className="coming-soon-badge"><Sparkles size={16} aria-hidden="true" /> Coming soon...</div>
         <button className="primary-button date-home-button" type="button" onClick={onHome}>Back to birthday home <Heart size={16} fill="currentColor" /></button>
       </motion.section>
@@ -609,23 +686,107 @@ function DateComingSoon({ onHome }) {
 }
 
 function MemoriesPage({ onHome }) {
+  const [selected, setSelected] = useState(null);
   return (
-    <motion.main id="memories-page" className="date-page" aria-labelledby="memories-page-title" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+    <motion.main id="memories-page" className="memories-page" aria-labelledby="memories-page-title" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
       <FloatingDecor hearts />
-      <motion.section className="date-content" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.45 }}>
-        <div className="date-icon"><Heart size={30} aria-hidden="true" /></div>
+      <div className="memory-background-icons" aria-hidden="true">
+        <Heart className="memory-background-icon memory-background-icon-1" fill="currentColor" />
+        <Sparkles className="memory-background-icon memory-background-icon-2" />
+        <Star className="memory-background-icon memory-background-icon-3" fill="currentColor" />
+        <Heart className="memory-background-icon memory-background-icon-4" />
+        <Sparkles className="memory-background-icon memory-background-icon-5" />
+        <Star className="memory-background-icon memory-background-icon-6" fill="currentColor" />
+        <Heart className="memory-background-icon memory-background-icon-7" fill="currentColor" />
+        <Sparkles className="memory-background-icon memory-background-icon-8" />
+        <Heart className="memory-background-icon memory-background-icon-9" fill="currentColor" />
+        <Star className="memory-background-icon memory-background-icon-10" fill="currentColor" />
+        <Sparkles className="memory-background-icon memory-background-icon-11" />
+        <Heart className="memory-background-icon memory-background-icon-12" />
+        <Star className="memory-background-icon memory-background-icon-13" fill="currentColor" />
+        <Sparkles className="memory-background-icon memory-background-icon-14" />
+        <Heart className="memory-background-icon memory-background-icon-15" fill="currentColor" />
+        <Sparkles className="memory-background-icon memory-background-icon-16" />
+        <Flower2 className="memory-background-icon memory-background-icon-17 memory-background-flower" />
+        <Camera className="memory-background-icon memory-background-icon-18 memory-background-camera" />
+        <PartyPopper className="memory-background-icon memory-background-icon-19 memory-background-party" />
+        <Gift className="memory-background-icon memory-background-icon-20 memory-background-gift" />
+        <Music className="memory-background-icon memory-background-icon-21 memory-background-music" />
+        <Cake className="memory-background-icon memory-background-icon-22 memory-background-cake" />
+        <Flower2 className="memory-background-icon memory-background-icon-23 memory-background-flower" />
+        <Camera className="memory-background-icon memory-background-icon-24 memory-background-camera" />
+      </div>
+      <motion.section className="memories-page-content" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.45 }}>
         <p className="eyebrow">A little place for your pictures</p>
         <h1 id="memories-page-title">Our Little Memories</h1>
-        <p className="date-description">Your favorite photos can live here whenever you are ready to add them.</p>
-        <div className="coming-soon-badge"><Sparkles size={16} aria-hidden="true" /> Your memories will go here</div>
+        <div className="memory-photo-board">
+          {galleryTimeline.map((group, index) => (
+            <motion.article
+              className={`memory-photo-card${index % 2 ? " memory-photo-card-right" : ""}`}
+              key={`${group.date}-${index}`}
+              initial={{ y: 32, opacity: 0 }}
+              whileInView={{ y: 0, opacity: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: 0.05 }}
+            >
+              <span className="memory-date-marker">
+                <span className="memory-date-dot" aria-hidden="true" />
+                <time dateTime={`${group.date.slice(0, 4)}-${group.date.slice(4, 6)}-${group.date.slice(6, 8)}`}>
+                  {formatMemoryDate(group.date)}
+                </time>
+              </span>
+              <div className="memory-bunch-side">
+                <div className={`memory-bunch memory-bunch-count-${group.images.length}`}>
+                  {group.images.map((src, imageIndex) => (
+                    <motion.button
+                      className={`memory-gallery-photo memory-gallery-photo-${imageIndex + 1}`}
+                      type="button"
+                      key={src}
+                      onClick={() => setSelected({ src, date: group.date, description: group.description })}
+                      whileHover={{ y: -7, rotate: 0, scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      aria-label={`Open memory photo from ${group.date}`}
+                    >
+                      <img src={src} alt={`Memory from ${group.date}`} loading="lazy" decoding="async" />
+                    </motion.button>
+                  ))}
+                </div>
+                <p>{group.description}</p>
+              </div>
+            </motion.article>
+          ))}
+          <div className="memory-timeline-ending">
+            <span className="memory-date-dot" aria-hidden="true" />
+            <div className="memory-ending-card">
+              <span className="memory-ending-icon">
+                <Heart size={24} fill="currentColor" aria-hidden="true" />
+              </span>
+              <div className="memory-ending-copy">
+                <span>OUR STORY</span>
+                <p>And now, little fights, endless questions, and all the moments in between — that’s our story.</p>
+              </div>
+            </div>
+          </div>
+        </div>
         <button className="primary-button date-home-button" type="button" onClick={onHome}>Back to birthday home <Heart size={16} fill="currentColor" /></button>
       </motion.section>
+      <AnimatePresence>{selected && (
+        <motion.div className="lightbox" role="dialog" aria-modal="true" aria-label={`Memory from ${selected.date}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelected(null)}>
+          <button className="lightbox-close" type="button" aria-label="Close photo" onClick={() => setSelected(null)}><X /></button>
+          <motion.div className="lightbox-card" initial={{ scale: 0.86, y: 24 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.92 }} onClick={(event) => event.stopPropagation()}>
+            <img src={selected.src} alt={`Memory from ${selected.date}`} decoding="async" />
+            <h3>{selected.date}</h3>
+            <p>{selected.description}</p>
+          </motion.div>
+        </motion.div>
+      )}</AnimatePresence>
     </motion.main>
   );
 }
 
 function BirthdayCakePage({ name, onHome }) {
   const reduceMotion = useReducedMotion();
+  const [candlesBlown, setCandlesBlown] = useState(false);
   const [cut, setCut] = useState(false);
   return (
     <motion.main id="cake" className={`cake-page${cut ? " is-cut" : ""}`} aria-labelledby="cake-page-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -633,17 +794,33 @@ function BirthdayCakePage({ name, onHome }) {
       <motion.section className="cake-content" initial={reduceMotion ? { opacity: 0 } : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.65, ease: "easeOut" }}>
         <p className="eyebrow"><Sparkles size={16} /> A little birthday treat</p>
         <h1 id="cake-page-title">Let’s Cut the Cake!</h1>
-        <p className="cake-intro">A special cake for {name}. Make a wish, then tap the cake!</p>
+        <p className="cake-intro">A special cake for {name}. Make a wish, blow out the candles, then cut your cake!</p>
+        <AnimatePresence mode="wait">
+          <motion.p className="cake-instruction" aria-live="polite" key={cut ? "served" : candlesBlown ? "cut" : "blow"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
+            {cut ? "Enjoy your birthday slice!" : candlesBlown ? "Now tap the cake to cut it!" : "Make a wish, then tap “Blow out the candles” above the cake!"}
+          </motion.p>
+        </AnimatePresence>
+        {!candlesBlown && !cut && (
+          <motion.button
+            className="cake-blow-button"
+            type="button"
+            onClick={() => setCandlesBlown(true)}
+            whileHover={{ y: -2, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+          >
+            <Wind size={18} aria-hidden="true" /> Blow out the candles
+          </motion.button>
+        )}
         <div className="cake-stage">
           <button
             className="cake-click-target"
             type="button"
             onClick={() => setCut(true)}
-            disabled={cut}
-            aria-label={cut ? "Your birthday cake slice is being served" : "Cut the birthday cake"}
+            disabled={!candlesBlown || cut}
+            aria-label={cut ? "Your birthday cake slice is being served" : candlesBlown ? "Cut the birthday cake" : "Blow out the candles first"}
           >
             <svg className="birthday-cake-art" viewBox="0 0 600 400" role="img" aria-labelledby="cake-art-title">
-              <title id="cake-art-title">A pink birthday cake with the number 23</title>
+              <title id="cake-art-title">A pink birthday cake with two number-shaped candles</title>
               <defs>
                 <linearGradient id="cake-side" x1="0" x2="1">
                   <stop offset="0" stopColor="#d67599" />
@@ -667,20 +844,31 @@ function BirthdayCakePage({ name, onHome }) {
                 </filter>
               </defs>
               <ellipse cx="300" cy="353" rx="226" ry="25" fill="#80628E" fillOpacity=".14" />
+              <ellipse cx="300" cy="348" rx="232" ry="30" fill="#fff9fc" stroke="#e9c9dc" strokeWidth="5" />
+              <ellipse cx="300" cy="347" rx="205" ry="19" fill="#f5eaf2" fillOpacity=".78" />
               <path d="M88 188c0-31 95-58 212-58s212 27 212 58v116c0 31-95 58-212 58S88 335 88 304V188Z" fill="url(#cake-side)" />
               <ellipse cx="300" cy="188" rx="212" ry="68" fill="url(#cake-top)" />
               <path d="M89 201c25 15 71 27 123 34 48 7 96 10 151 7 56-3 112-17 149-35v20c-10 15-24 13-34 2-12 30-32 31-43 5-15 33-38 29-46 6-14 25-32 22-41 4-28 15-64 23-111 21-62-2-122-19-148-40Z" fill="#fff5ed" />
               <g className="cake-candles">
                 <text className="cake-number-candle" x="262" y="157" textAnchor="middle">2</text>
                 <text className="cake-number-candle cake-number-candle-three" x="338" y="157" textAnchor="middle">3</text>
-                <path className="cake-flame" d="M262 105c-15-16 5-25 1-40 20 15 17 29 5 41Z" fill="#ffc85c" />
-                <path className="cake-flame cake-flame-two" d="M338 105c-15-16 5-25 1-40 20 15 17 29 5 41Z" fill="#ffc85c" />
+                {!candlesBlown && (
+                  <>
+                    <path className="cake-flame" d="M262 105c-15-16 5-25 1-40 20 15 17 29 5 41Z" fill="#ffc85c" />
+                    <path className="cake-flame cake-flame-two" d="M338 105c-15-16 5-25 1-40 20 15 17 29 5 41Z" fill="#ffc85c" />
+                  </>
+                )}
+                {candlesBlown && !cut && (
+                  <g className="cake-smoke" fill="none" stroke="#b99bb9" strokeWidth="3" strokeLinecap="round">
+                    <path className="cake-smoke-wisp" d="M267 70c-10-9 8-12 0-20s7-11 4-18" />
+                    <path className="cake-smoke-wisp cake-smoke-wisp-two" d="M343 70c10-9-8-12 0-20s-7-11-4-18" />
+                  </g>
+                )}
               </g>
               <g className="cake-decorations" fill="#fff7ec">
                 <circle cx="142" cy="267" r="7" /><circle cx="187" cy="292" r="6" /><circle cx="407" cy="294" r="7" /><circle cx="456" cy="265" r="6" />
                 <path d="m178 238 5 10 11 1-8 7 3 11-11-6-10 6 2-11-8-7 11-1 5-10Zm244 0 5 10 11 1-8 7 3 11-11-6-10 6 2-11-8-7 11-1 5-10Z" />
               </g>
-              <text className="cake-age" x="300" y="323" textAnchor="middle">23</text>
               {cut && (
                 <>
                   <path d="M300 188 462 143q40 14 50 45L349 251Z" fill="#fff1d7" />
@@ -718,11 +906,6 @@ function BirthdayCakePage({ name, onHome }) {
             </motion.svg>
           )}
         </div>
-        <AnimatePresence mode="wait">
-          <motion.p className="cake-instruction" key={cut ? "served" : "ready"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
-            {cut ? "Yum! A little slice just for you!" : "Tap or click the cake to cut and eat"}
-          </motion.p>
-        </AnimatePresence>
         <button className="secondary-button cake-home-button" type="button" onClick={onHome}><ArrowLeft size={16} /> Back to birthday home</button>
       </motion.section>
     </motion.main>
@@ -793,7 +976,7 @@ function Celebration({ name, message, onReplay, onLogout }) {
         ) : (
           <motion.main key="birthday-dashboard" className="celebration" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <BirthdayHero name={name} message={message} onCake={goToCake} />
-            <MemoryGallery onOpenMemories={goToMemories} /><SpecialMoments /><BirthdayLetter /><FinalSurprise onReplay={onReplay} />
+            <MemoryGallery onOpenMemories={goToMemories} /><OpenWhenNotes /><BirthdayLetter /><FinalSurprise onReplay={onReplay} />
             <SiteFooter />
           </motion.main>
         )}
