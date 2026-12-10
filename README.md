@@ -27,7 +27,7 @@ When the date is future, the countdown appears. At or after the date, the birthd
 
 ## Unlock login
 
-When the countdown ends, the visitor sees an entry message, then a login form. After a successful login, tap the gift to trigger its opening burst and enter the birthday dashboard. The dashboard navbar links to sections and its logout button returns to the login form. The accepted name is set in `loginSettings.acceptedName` in `src/config/birthdayConfig.js`. Set the demo code in the ignored `.env.local` file using `VITE_BIRTHDAY_SECRET_CODE`; `.env.example` shows the variable name.
+When the countdown ends, the visitor sees an entry message, then a login form. After a successful login, tap the gift to trigger its opening burst and enter the birthday dashboard. Login state is kept in the current browser tab, so refreshing returns to the dashboard; logging out clears that state. The dashboard navbar links to sections and its logout button returns to the login form. The accepted name is set in `loginSettings.acceptedName` in `src/config/birthdayConfig.js`. Set the demo code in the ignored `.env.local` file using `VITE_BIRTHDAY_SECRET_CODE`; `.env.example` shows the variable name.
 
 This is only a presentation gate: Vite variables prefixed with `VITE_` are included in browser code and can be inspected. Do not use a real or sensitive password here. Real authentication requires a server-side check.
 
@@ -35,13 +35,14 @@ This is only a presentation gate: Vite variables prefixed with `VITE_` are inclu
 
 - Replace memory image paths and text in `src/config/memories.js`.
 - The four memory illustrations live in `public/images/memory-images/`. Put custom photos there and set `src` to `${import.meta.env.BASE_URL}images/memory-images/my-photo.jpg` in the memory config.
-- Backgrounds are served as optimized WebP files from `public/images/bg-images/`; the higher-resolution source PNGs are kept in `src/assets/originals/`.
+- The intro, countdown, and celebration backgrounds are served as optimized WebP files from `public/images/bg-images/`. The celebration hero uses `dashboard-gift-scene.webp`, optimized from `Pastel Gift Box Dashboard Scene.png`.
+- The original cherry-blossom background PNGs are kept in `src/assets/originals/`.
 - Edit special cards in `src/config/moments.js`.
 - Edit the envelope letter in `src/config/letterConfig.js`.
 
 ## Add background music
 
-Place an audio file at `public/music/birthday-music.wav` (or replace the placeholder MP3 at the same path with your own). Update the `src` in `MusicPlayer` in `src/App.jsx` only if you choose another filename or format. Music never starts automatically; visitors must use the visible play button.
+The birthday player uses `public/music/the_mountain-happy-birthday-576570.mp3`. Tap the round music button at the bottom-right of the celebration page to open the play/pause and volume controls. Music does not start automatically. To use another track, place it in `public/music/` and update the `src` in `MusicPlayer` in `src/App.jsx`.
 
 ## Production build
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowDown, ArrowLeft, Gift, Heart, KeyRound, LogOut, Moon, Pause, Play, Sparkles, Star, UserRound, Volume2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, Gift, Heart, KeyRound, LogOut, Moon, Pause, Plane, Play, Sparkles, Star, UserRound, Volume2, X } from "lucide-react";
 import { birthdayConfig } from "./config/birthdayConfig";
 import { memories } from "./config/memories";
 import { moments } from "./config/moments";
@@ -17,6 +17,15 @@ const waitingMessages = [
 const publicAssetPath = (path) => `${import.meta.env.BASE_URL}${path}`;
 const introBackground = `url("${publicAssetPath("images/bg-images/dreamy-cherry-blossom-sunset-meadow.webp")}")`;
 const countdownBackground = `url("${publicAssetPath("images/bg-images/dreamy-cherry-blossom-sunset.webp")}")`;
+const dashboardBackground = `url("${publicAssetPath("images/bg-images/dashboard-gift-scene.webp")}")`;
+const authSessionKey = "birthdayExperienceAuthenticated";
+
+function getAge(birthDate, today = new Date()) {
+  const [birthYear, birthMonth, birthDay] = birthDate.split("-").map(Number);
+  const hasHadBirthday = today.getMonth() + 1 > birthMonth
+    || (today.getMonth() + 1 === birthMonth && today.getDate() >= birthDay);
+  return today.getFullYear() - birthYear - (hasHadBirthday ? 0 : 1);
+}
 
 function FloatingDecor({ hearts = false }) {
   const items = useMemo(() => Array.from({ length: hearts ? 16 : 18 }, (_, i) => ({
@@ -205,7 +214,7 @@ function Intro({ onEnter }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.main className="screen intro-screen" style={{ "--screen-background": introBackground }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.04 }}>
-      <FloatingDecor hearts /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
+      <FloatingDecor /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
       <motion.div className="intro-glow" animate={reduceMotion ? {} : { scale: [1, 1.08, 1], rotate: [0, 4, 0] }} transition={{ duration: 7, repeat: Infinity }} />
       <CatMascot /><PigMascot />
       <motion.div className="intro-content" initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: "easeOut" }}>
@@ -237,7 +246,7 @@ function CountdownScreen({ countdown, name }) {
   const values = [["Days", countdown.days], ["Hours", countdown.hours], ["Minutes", countdown.minutes], ["Seconds", countdown.seconds]];
   return (
     <motion.main className="screen countdown-screen" style={{ "--screen-background": countdownBackground }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <FloatingDecor hearts /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
+      <FloatingDecor /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
       <motion.div className="countdown-content" initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         <p className="eyebrow">A surprise is waiting for {name}</p><h1>Something magical is waiting for you...</h1>
         <p className="countdown-subtitle">Your special day is getting closer!</p>
@@ -267,7 +276,7 @@ function CountdownScreen({ countdown, name }) {
 function UnlockedEntry({ name, onContinue }) {
   return (
     <motion.main className="screen countdown-screen entry-screen" style={{ "--screen-background": countdownBackground }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <FloatingDecor hearts /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
+      <FloatingDecor /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
       <motion.section className="entry-card" initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         <div className="entry-icon"><Gift size={30} /></div>
         <p className="eyebrow">The wait is over</p>
@@ -306,7 +315,7 @@ function BirthdayLogin({ onLogin, onBack }) {
 
   return (
     <motion.main className="screen countdown-screen login-screen" style={{ "--screen-background": countdownBackground }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <FloatingDecor hearts /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
+      <FloatingDecor /><Cloud className="cloud-one" /><Cloud className="cloud-two" />
       <motion.section className="login-card" initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         <div className="entry-icon"><Heart size={28} fill="currentColor" /></div>
         <p className="eyebrow">Just for you</p>
@@ -316,7 +325,7 @@ function BirthdayLogin({ onLogin, onBack }) {
           <label htmlFor="birthday-login-name">Your name</label>
           <div className="login-input-wrap">
             <UserRound size={18} aria-hidden="true" />
-            <input id="birthday-login-name" name="name" autoComplete="username" value={nameInput} onChange={(event) => setNameInput(event.target.value)} placeholder="Enter your name" required />
+            <input id="birthday-login-name" name="name" autoComplete="username" value={nameInput} onChange={(event) => setNameInput(event.target.value)} placeholder="sithumi" required />
           </div>
           <label htmlFor="birthday-login-code">Secret code</label>
           <div className="login-input-wrap">
@@ -342,7 +351,7 @@ function GiftReveal({ name, onComplete }) {
   }, [opened, onComplete, reduceMotion]);
   return (
     <motion.main className={`screen gift-screen ${opened ? "is-bursting" : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <FloatingDecor hearts /><div className="gift-rays" />
+      <FloatingDecor /><div className="gift-rays" />
       {[...Array(36)].map((_, i) => <span key={i} className="confetti" style={{ "--x": `${(i * 37) % 100}%`, "--delay": `${(i % 8) * 0.08}s`, "--color": ["#ff91b7", "#bca7ff", "#ffdca8", "#91d7f4"][i % 4] }} />)}
       <motion.button
         type="button"
@@ -377,16 +386,10 @@ function GiftReveal({ name, onComplete }) {
   );
 }
 
-function Cake() {
-  return <div className="cake" aria-label="Birthday cake illustration">
-    <div className="candle candle-one"><span /></div><div className="candle candle-two"><span /></div><div className="candle candle-three"><span /></div>
-    <div className="cake-top" /><div className="cake-middle" /><div className="cake-bottom" /><div className="cake-plate" />
-  </div>;
-}
-
 function MusicPlayer() {
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(0.35);
+  const [open, setOpen] = useState(false);
   const audioRef = useRef(null);
   useEffect(() => { if (audioRef.current) audioRef.current.volume = volume; }, [volume]);
   const toggle = async () => {
@@ -394,21 +397,51 @@ function MusicPlayer() {
     if (playing) { audioRef.current.pause(); setPlaying(false); }
     else { try { await audioRef.current.play(); setPlaying(true); } catch { setPlaying(false); } }
   };
-  return <div className="music-player"><audio ref={audioRef} loop src={publicAssetPath("music/birthday-music.wav")} />
-    <button onClick={toggle} aria-label={playing ? "Pause music" : "Play music"}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
-    <Volume2 size={14} /><input type="range" min="0" max="1" step="0.05" value={volume} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Music volume" />
-  </div>;
+  return (
+    <div className="music-player">
+      <audio ref={audioRef} loop preload="none" src={publicAssetPath("music/the_mountain-happy-birthday-576570.mp3")} />
+      <div className="music-settings" id="music-settings" hidden={!open}>
+        <p className="music-title">Birthday music</p>
+        <div className="music-controls">
+          <button className="music-play-button" type="button" onClick={toggle} aria-label={playing ? "Pause music" : "Play music"}>
+            {playing ? <Pause size={17} /> : <Play size={17} />}
+          </button>
+          <Volume2 size={16} aria-hidden="true" />
+          <input type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="Music volume" />
+        </div>
+      </div>
+      <button
+        className="music-toggle"
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-label={open ? "Close music controls" : "Open music controls"}
+        aria-expanded={open}
+        aria-controls="music-settings"
+      >
+        <Volume2 size={21} />
+      </button>
+    </div>
+  );
 }
 
 function BirthdayHero({ name, message }) {
-  return <section className="celebration-hero" id="celebration"><FloatingDecor hearts />
-    <div className="balloon balloon-one" /><div className="balloon balloon-two" /><div className="balloon balloon-three" /><div className="balloon balloon-four" />
+  const age = getAge(birthdayConfig.birthDate);
+  return <section className="celebration-hero" id="celebration" style={{ "--hero-background": dashboardBackground }}>
+    <FloatingDecor hearts />
     <motion.div className="hero-copy" initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
-      <p className="eyebrow">Today is all about you</p><h1>Happy Birthday!</h1><h2>{name}</h2><p className="birthday-message">{message}</p>
+      <p className="eyebrow"><Sparkles size={16} /> Today is all about you</p>
+      <h1>Happy Birthday!</h1>
+      <h2>{name}</h2>
+      <motion.div className="hero-age-badge" role="note" aria-label={`${age} years of magic`}
+        initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.25, duration: 0.55 }}>
+        <span className="hero-age-number">{age}</span>
+        <span className="hero-age-copy"><strong>years of magic</strong><span>and a lifetime of lovely moments</span></span>
+        <Sparkles className="hero-age-sparkle" size={18} aria-hidden="true" />
+      </motion.div>
+      <p className="birthday-message">{message}</p>
       <motion.a className="primary-button" href="#memories" whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>Explore Your Surprise <Heart size={17} fill="currentColor" /></motion.a>
     </motion.div>
-    <motion.div className="cake-wrap" initial={{ scale: 0.8, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true }}><Cake /></motion.div>
-    <MusicPlayer /><a className="scroll-cue" href="#memories" aria-label="Scroll to memories"><ArrowDown size={19} /></a>
+    <a className="scroll-cue" href="#memories" aria-label="Scroll to memories"><ArrowDown size={19} /></a>
   </section>;
 }
 
@@ -443,8 +476,12 @@ function SpecialMoments() {
 
 function BirthdayLetter() {
   const [open, setOpen] = useState(false);
-  return <section className="content-section letter-section" id="letter"><div className="section-heading"><p className="eyebrow">Sealed with a little love</p><h2>A Little Letter For You</h2></div>
-    <motion.button className={`letter-stage ${open ? "is-open" : ""}`} onClick={() => setOpen(true)} aria-label={open ? "Birthday letter opened" : "Open birthday letter"} initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
+  const stageRef = useRef(null);
+  useEffect(() => {
+    if (open) stageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [open]);
+  return <section className={`content-section letter-section ${open ? "is-open" : ""}`} id="letter"><div className="section-heading"><p className="eyebrow">Sealed with a little love</p><h2>A Little Letter For You</h2><p className="letter-hint">Tap the envelope to read a little something from my heart.</p></div>
+    <motion.button ref={stageRef} className={`letter-stage ${open ? "is-open" : ""}`} onClick={() => setOpen((current) => !current)} aria-label={open ? "Close birthday letter" : "Open birthday letter"} aria-expanded={open} initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
       <div className="letter-paper"><p className="letter-greeting">{letterConfig.greeting}</p>{letterConfig.paragraphs.map((p) => <p key={p}>{p}</p>)}<p className="letter-closing">{letterConfig.closing}</p><Heart className="letter-heart" fill="currentColor" /></div>
       <div className="envelope"><div className="envelope-back" /><div className="envelope-flap" /><div className="envelope-front" /><div className="seal"><Heart fill="currentColor" /></div></div>
     </motion.button>
@@ -452,45 +489,104 @@ function BirthdayLetter() {
 }
 
 function FinalSurprise({ onReplay }) {
-  return <section className="final-section"><FloatingDecor hearts /><motion.div initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
+  return <section className="final-section"><FloatingDecor /><motion.div initial={{ y: 30, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}>
     <motion.div className="glowing-heart" animate={{ scale: [1, 1.09, 1] }} transition={{ duration: 2, repeat: Infinity }}><Heart fill="currentColor" /></motion.div>
     <p className="eyebrow">And now, one last thing...</p><h2>And this little world was made just for you...</h2><p>May your new year be as kind, bright, and beautiful as you are.</p>
     {birthdayConfig.unlockSettings.allowReplay && <button className="secondary-button" onClick={onReplay}>Replay the Birthday Experience <Gift size={17} /></button>}
   </motion.div></section>;
 }
 
-function DashboardNav({ name, onLogout }) {
+function DashboardNav({ name, onLogout, onDate, onHome, datePage }) {
   return (
     <motion.nav className="dashboard-nav" initial={{ y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} aria-label="Birthday dashboard">
-      <a className="dashboard-brand" href="#celebration" aria-label={`${name}'s birthday home`}>
+      <a className="dashboard-brand" href="#celebration" aria-label={`${name}'s birthday home`}
+        onClick={datePage ? (event) => { event.preventDefault(); onHome(); } : undefined}>
         <img src={publicAssetPath("birthday-favicon.png")} alt="" decoding="async" />
         <span>{name}</span>
       </a>
       <div className="dashboard-links">
-        <a href="#celebration">Home</a>
-        <a href="#memories">Memories</a>
-        <a href="#moments">Moments</a>
-        <a href="#letter">Letter</a>
+        {datePage ? (
+          <>
+            <a href="#celebration" onClick={(event) => { event.preventDefault(); onHome(); }}>Home</a>
+            <a className="date-nav-link" href="#date" aria-current="page"><Plane size={15} aria-hidden="true" /><span>Date</span></a>
+          </>
+        ) : (
+          <>
+            <a href="#celebration">Home</a>
+            <a href="#memories">Memories</a>
+            <a href="#moments">Moments</a>
+            <a href="#letter">Letter</a>
+            <a className="date-nav-link" href="#date" onClick={(event) => { event.preventDefault(); onDate(); }}><Plane size={15} aria-hidden="true" /><span>Date</span></a>
+          </>
+        )}
       </div>
       <button className="logout-button" onClick={onLogout}><LogOut size={17} /><span>Log out</span></button>
     </motion.nav>
   );
 }
 
-function Celebration({ name, message, onReplay, onLogout }) {
+function DateComingSoon({ onHome }) {
   return (
-    <motion.main className="celebration" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <DashboardNav name={name} onLogout={onLogout} />
-      <BirthdayHero name={name} message={message} />
-      <MemoryGallery /><SpecialMoments /><BirthdayLetter /><FinalSurprise onReplay={onReplay} />
+    <motion.main id="date" className="date-page" aria-labelledby="date-page-title"
+      initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+      <FloatingDecor />
+      <motion.section className="date-content" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.12, duration: 0.45 }}>
+        <div className="date-icon"><Plane size={30} aria-hidden="true" /></div>
+        <p className="eyebrow">A little adventure for us</p>
+        <h1 id="date-page-title">Our Little Getaway</h1>
+        <p className="date-description">A sweet little trip for just the two of us is being planned.</p>
+        <div className="coming-soon-badge"><Sparkles size={16} aria-hidden="true" /> Coming soon...</div>
+        <button className="primary-button date-home-button" type="button" onClick={onHome}>Back to birthday home <Heart size={16} fill="currentColor" /></button>
+      </motion.section>
     </motion.main>
   );
 }
 
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <p><Heart size={14} fill="currentColor" aria-hidden="true" /> Developed by <a href="https://sathirasugeesvara.github.io" target="_blank" rel="noreferrer">Sathira Sugeesvara</a></p>
+    </footer>
+  );
+}
+
+function Celebration({ name, message, onReplay, onLogout }) {
+  const [datePage, setDatePage] = useState(false);
+  const goToDate = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setDatePage(true);
+  };
+  const goHome = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setDatePage(false);
+  };
+  return (
+    <>
+      <DashboardNav name={name} onLogout={onLogout} onDate={goToDate} onHome={goHome} datePage={datePage} />
+      <AnimatePresence mode="wait" initial={false}>
+        {datePage ? (
+          <DateComingSoon key="date-page" onHome={goHome} />
+        ) : (
+          <motion.main key="birthday-dashboard" className="celebration" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <BirthdayHero name={name} message={message} />
+            <MemoryGallery /><SpecialMoments /><BirthdayLetter /><FinalSurprise onReplay={onReplay} />
+            <SiteFooter />
+          </motion.main>
+        )}
+      </AnimatePresence>
+      <MusicPlayer />
+    </>
+  );
+}
+
 export default function App() {
-  const [screen, setScreen] = useState("loading");
-  const transitionTimer = useRef(null);
   const countdown = useCountdown(birthdayConfig.birthdayDate);
+  const [screen, setScreen] = useState(() => (
+    window.sessionStorage.getItem(authSessionKey) === "true" && countdown.unlocked
+      ? "celebration"
+      : "loading"
+  ));
+  const transitionTimer = useRef(null);
   const name = birthdayConfig.birthdayName || "Your Special Person";
   const navigateTo = useCallback((nextScreen) => {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
@@ -502,9 +598,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (screen !== "loading") return undefined;
     const timer = window.setTimeout(() => setScreen("intro"), 1100);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [screen]);
 
   useEffect(() => () => {
     if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
@@ -519,13 +616,18 @@ export default function App() {
     else navigateTo("countdown");
   };
   const showLogin = () => navigateTo("login");
-  const completeLogin = () => navigateTo(birthdayConfig.unlockSettings.showGiftReveal ? "gift" : "celebration");
+  const completeLogin = () => {
+    window.sessionStorage.setItem(authSessionKey, "true");
+    navigateTo(birthdayConfig.unlockSettings.showGiftReveal ? "gift" : "celebration");
+  };
   const completeGift = useCallback(() => navigateTo("celebration"), [navigateTo]);
   const logout = useCallback(() => {
+    window.sessionStorage.removeItem(authSessionKey);
     window.scrollTo(0, 0);
     navigateTo("login");
   }, [navigateTo]);
   const replay = () => {
+    window.sessionStorage.removeItem(authSessionKey);
     window.scrollTo({ top: 0, behavior: "smooth" });
     navigateTo(countdown.unlocked ? "unlocked" : "intro");
   };
